@@ -9,12 +9,18 @@ server-authoritative turn engine, played over WebSockets.
 
 ## Features
 
-- **Rooms** — create or join a room; players are tracked by session and reconnect to their seat
-- **Bidding phase** — each player bids; the engine validates bids against the ruleset
-- **Trick play** — full trump and follow-suit enforcement, trick winner resolution
-- **Turn engine** — the server owns whose turn it is; out-of-turn moves are rejected
-- **Scoring** — hand and cumulative scoring across rounds
-- **Live sync** — every client sees state changes immediately over Socket.IO
+- **Rooms:** create a room and share its code; up to four players join, and a player who
+  disconnects is shown to the others as offline
+- **Bidding:** players bid in turn; the highest bidder picks the trump suit, and if everyone
+  passes the dealer must take the hand at 4
+- **Trick play:** the server enforces follow-suit, the must-beat rule (play higher in the led
+  suit when you can) and when trump may be played, then resolves the trick winner
+- **Turn engine:** the server owns whose turn it is and which phase the hand is in; a bid or
+  card sent out of turn is rejected
+- **Scoring (Batak rules):** the bid winner scores bid × 10 plus one per extra trick, or loses
+  bid × 10 on a miss; the others score 10 per trick and lose bid × 10 if they take none;
+  totals carry across rounds
+- **Live sync:** every client sees each change immediately over Socket.IO
 
 ## Architecture
 
@@ -36,8 +42,9 @@ flowchart LR
 
 `GameRoom` owns the lobby concerns — who is seated, joining and leaving, when a hand can
 start. `SpadesGame` is pure game logic: dealing, bid validation, legal-move checks, trick
-resolution and scoring. Keeping them separate means the rules are testable without a
-socket connection, and the transport can change without touching the ruleset.
+resolution and scoring. Keeping them separate means the rules can be tested without a
+socket connection (there are no automated tests yet), and the transport can change without
+touching the ruleset.
 
 ## Tech stack
 
